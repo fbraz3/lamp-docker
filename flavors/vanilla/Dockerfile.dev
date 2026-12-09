@@ -57,6 +57,14 @@ RUN mkdir /sql-scripts; \
     chown -R www-data. /lib/mysql/; \
     chown -R www-data. /etc/mysql/;
 
+# Disable OPcache JIT buffer allocation when JIT is off (avoids PHP 8.4 arm64 PIE/mmap collisions)
+RUN set -e; \
+    if [ -f "/etc/php/$PHP_VERSION/mods-available/opcache.ini" ] && \
+       grep -q '^opcache\.jit=off' "/etc/php/$PHP_VERSION/mods-available/opcache.ini" && \
+       ! grep -q '^opcache\.jit_buffer_size=' "/etc/php/$PHP_VERSION/mods-available/opcache.ini"; then \
+        echo "opcache.jit_buffer_size=0" >> "/etc/php/$PHP_VERSION/mods-available/opcache.ini"; \
+    fi
+
 USER www-data
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD /healthcheck.sh
 ENTRYPOINT ["/docker-entrypoint.sh"]
