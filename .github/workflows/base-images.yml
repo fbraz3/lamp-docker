@@ -67,8 +67,8 @@ jobs:
           pull: true
           no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
           load: true
-          cache-from: type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-amd64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-amd64
+          cache-from: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,scope={0}-{1}-{2}-dev-amd64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
+          cache-to: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,mode=min,scope={0}-{1}-{2}-dev-amd64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
@@ -109,8 +109,8 @@ jobs:
           pull: true
           no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
           load: true
-          cache-from: type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-amd64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-amd64
+          cache-from: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,scope={0}-{1}-{2}-prod-amd64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
+          cache-to: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,mode=min,scope={0}-{1}-{2}-prod-amd64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
@@ -152,8 +152,8 @@ jobs:
           pull: true
           no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
           load: true
-          cache-from: type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-arm64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-arm64
+          cache-from: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,scope={0}-{1}-{2}-dev-arm64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
+          cache-to: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,mode=min,scope={0}-{1}-{2}-dev-arm64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
@@ -195,8 +195,8 @@ jobs:
           pull: true
           no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
           load: true
-          cache-from: type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-arm64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-arm64
+          cache-from: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,scope={0}-{1}-{2}-prod-arm64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
+          cache-to: ${{ (github.event_name != 'schedule' && !inputs.no_cache) && format('type=gha,mode=min,scope={0}-{1}-{2}-prod-arm64', env.CACHE_VERSION, github.workflow, matrix.php_version) || '' }}
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
@@ -243,12 +243,9 @@ jobs:
           context: .
           file: flavors/vanilla/Dockerfile.dev
           pull: true
-          no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
+          # Reuse freshly built amd64/arm64 layers from the runner's local BuildKit cache
+          no-cache: false
           push: true
-          cache-from: |
-            type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-amd64
-            type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-arm64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-dev-multi
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
@@ -262,12 +259,8 @@ jobs:
           context: .
           file: flavors/vanilla/Dockerfile.prod
           pull: true
-          no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
+          no-cache: false
           push: true
-          cache-from: |
-            type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-amd64
-            type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-arm64
-          cache-to: type=gha,mode=min,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-prod-multi
           build-args: |
             PHP_VERSION=${{ matrix.php_version }}
           tags: |
